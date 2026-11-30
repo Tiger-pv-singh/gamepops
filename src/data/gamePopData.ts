@@ -10,36 +10,25 @@ export interface GameItem {
   badgeColor: string;
 }
 
-export interface TinDesignOption {
+export interface DesignOption {
   id: string;
-  name: string;
-  color: string;
-  accent: string;
-  finish: string;
-}
-
-export interface LidPatternOption {
-  id: string;
-  name: string;
-  previewClass: string;
-  bg: string;
-}
-
-export interface PieceColorOption {
-  id: string;
-  name: string;
-  playerOne: string;
-  playerTwo: string;
-}
-
-export interface BoxPreset {
-  id: string;
+  number: number;
   label: string;
-  tinId: string;
-  lidId: string;
-  pieceId: string;
-  games: string[];
-  sampleName: string;
+  image: string;
+}
+
+export interface CustomGameOption {
+  id: string;
+  name: string;
+  tagline: string;
+}
+
+export interface TokenColorOption {
+  id: string;
+  name: string;
+  swatch: string;
+  isGlitter?: boolean;
+  border?: string;
 }
 
 export interface CartItem {
@@ -55,6 +44,9 @@ export const READY_MADE_PRICE_BHD = 4.9;
 export const CUSTOM_BOX_PRICE_BHD = 5.4;
 export const INSTAGRAM_HANDLE = 'games4u.j';
 export const INSTAGRAM_URL = 'https://www.instagram.com/games4u.j/';
+export const GOOGLE_FORM_URL = 'https://forms.gle/ptGTtnSDEkUG14xa9';
+
+const BASE = import.meta.env.BASE_URL;
 
 export const SIGNATURE_GAMES: GameItem[] = [
   {
@@ -64,7 +56,7 @@ export const SIGNATURE_GAMES: GameItem[] = [
     description:
       'Play anywhere without losing a piece! The inside of the tin lid doubles as a raised magnetic Tic-Tac-Toe board with smooth magnetic tokens.',
     players: '2 Players',
-    image: `${import.meta.env.BASE_URL}images/tic-tac-toe.jpg`,
+    image: `${BASE}images/tic-tac-toe.jpg`,
     highlights: [
       'Sticks securely even in cars or flights',
       '10 magnetic tokens (5 per player)',
@@ -84,7 +76,7 @@ export const SIGNATURE_GAMES: GameItem[] = [
     description:
       'A hilarious pocket-sized party challenge! Roll the Finger Die and the Color Die, then place your finger on the matching dot without slipping.',
     players: '2–4 Players',
-    image: `${import.meta.env.BASE_URL}images/finger-twister.jpg`,
+    image: `${BASE}images/finger-twister.jpg`,
     highlights: [
       'Foldable 5-color Finger Twister mat',
       'Custom Finger Die + Color Die',
@@ -104,7 +96,7 @@ export const SIGNATURE_GAMES: GameItem[] = [
     description:
       'Every classic card game fits in your palm — Spoons, Speed, Go Fish, Crazy Eights, or Solitaire, tucked inside its own mini King of Hearts box.',
     players: '1–6 Players',
-    image: `${import.meta.env.BASE_URL}images/mini-cards.jpg`,
+    image: `${BASE}images/mini-cards.jpg`,
     highlights: [
       'Complete 52 cards + jokers',
       'Crisp, easy-to-read mini print',
@@ -124,7 +116,7 @@ export const SIGNATURE_GAMES: GameItem[] = [
     description:
       'A full set of crisp white mini domino tiles packed inside a sleek black DOMINO sleeve. Stack, match, or topple them on any cafe table.',
     players: '2–4 Players',
-    image: `${import.meta.env.BASE_URL}images/mini-dominoes.jpg`,
+    image: `${BASE}images/mini-dominoes.jpg`,
     highlights: [
       'Full 28-tile double-six set',
       'Protective black storage sleeve',
@@ -139,155 +131,52 @@ export const SIGNATURE_GAMES: GameItem[] = [
   },
 ];
 
-export const EXTRA_CUSTOM_GAMES = [
-  {
-    id: 'mini-dice',
-    name: 'Mini Dice & Yahtzee Pad',
-    tagline: 'Roll & score anywhere',
-  },
-  {
-    id: 'truth-dare',
-    name: 'Pocket Truth or Dare',
-    tagline: '20 mini prompt cards',
-  },
+// Google Form Q1: 47 Main Box Designs
+export const MAIN_DESIGNS: DesignOption[] = Array.from({ length: 47 }, (_, i) => ({
+  id: `design-${i + 1}`,
+  number: i + 1,
+  label: `Option ${i + 1}`,
+  image: `${BASE}images/designs/d${i + 1}.jpg`,
+}));
+
+// Google Form Q2: 21 "Make it special" Designs
+export const SPECIAL_DESIGNS: DesignOption[] = Array.from({ length: 21 }, (_, i) => ({
+  id: `special-${i + 1}`,
+  number: i + 1,
+  label: `Option ${i + 1}`,
+  image: `${BASE}images/designs/s${i + 1}.jpg`,
+}));
+
+// Google Form Q4: "What game's? Choose up to 4!"
+export const CUSTOM_GAME_OPTIONS: CustomGameOption[] = [
+  { id: 'snakes-and-ladders', name: 'Snakes and ladders', tagline: 'Classic climb & slide board' },
+  { id: 'finger-twister', name: 'Finger twister', tagline: 'Mat + Finger & Color dice' },
+  { id: 'dominos', name: 'Dominos', tagline: 'Mini double-six tile set' },
+  { id: 'card-deck', name: 'Card deck', tagline: 'Full 52-card mini deck' },
+  { id: 'tic-tac-toe', name: 'Tic tac toe', tagline: 'Magnetic lid board + tokens' },
+  { id: 'chess', name: 'Chess', tagline: 'Compact pocket chess set' },
+  { id: 'sticky-notes-pen', name: 'Sticky notes and a pen', tagline: 'Pocket notes & doodles' },
 ];
 
-export const TIN_DESIGNS: TinDesignOption[] = [
-  {
-    id: 'blush-pink',
-    name: 'Blush Pink',
-    color: '#ffd1e3',
-    accent: '#e0437f',
-    finish: 'Matte Pastel',
-  },
-  {
-    id: 'hot-berry',
-    name: 'Berry Pop',
-    color: '#e0437f',
-    accent: '#ffffff',
-    finish: 'Glossy Pink',
-  },
-  {
-    id: 'classic-silver',
-    name: 'Classic Silver',
-    color: '#d8dde3',
-    accent: '#3b1728',
-    finish: 'Brushed Metal',
-  },
-  {
-    id: 'lavender-dream',
-    name: 'Lavender Dream',
-    color: '#e3d5ff',
-    accent: '#6d2e5c',
-    finish: 'Matte Pastel',
-  },
-  {
-    id: 'mint-sorbet',
-    name: 'Mint Sorbet',
-    color: '#cceee6',
-    accent: '#21867a',
-    finish: 'Matte Pastel',
-  },
-  {
-    id: 'butter-cream',
-    name: 'Butter Cream',
-    color: '#fff1c9',
-    accent: '#b45309',
-    finish: 'Warm Matte',
-  },
-];
-
-export const LID_PATTERNS: LidPatternOption[] = [
-  {
-    id: 'confetti',
-    name: 'Signature Confetti',
-    previewClass: 'confetti-pattern',
-    bg: '#fffbfc',
-  },
-  {
-    id: 'pink-gingham',
-    name: 'Pink Gingham',
-    previewClass: 'gingham-pattern',
-    bg: '#ffe5ef',
-  },
-  {
-    id: 'polka-hearts',
-    name: 'Blush Polka',
-    previewClass: 'polka-pattern',
-    bg: '#fff0f6',
-  },
-  {
-    id: 'minimal-cream',
-    name: 'Minimal Cream',
-    previewClass: 'cream-pattern',
-    bg: '#fffaf5',
-  },
-];
-
-export const PIECE_COLORS: PieceColorOption[] = [
-  {
-    id: 'plum-teal',
-    name: 'Plum & Teal',
-    playerOne: '#5c1d4c',
-    playerTwo: '#1c4d4a',
-  },
-  {
-    id: 'pink-coral',
-    name: 'Pink & Coral',
-    playerOne: '#e0437f',
-    playerTwo: '#e56347',
-  },
-  {
-    id: 'berry-gold',
-    name: 'Berry & Honey',
-    playerOne: '#8f2254',
-    playerTwo: '#d99b26',
-  },
-];
-
-export const BOX_PRESETS: BoxPreset[] = [
-  {
-    id: 'bestie-pink',
-    label: 'Bestie Pink Gift',
-    tinId: 'blush-pink',
-    lidId: 'pink-gingham',
-    pieceId: 'pink-coral',
-    games: ['tic-tac-toe', 'finger-twister', 'mini-cards', 'truth-dare'],
-    sampleName: 'Besties',
-  },
-  {
-    id: 'cafe-date',
-    label: 'Cozy Café Date',
-    tinId: 'butter-cream',
-    lidId: 'confetti',
-    pieceId: 'plum-teal',
-    games: ['tic-tac-toe', 'mini-cards', 'mini-dominoes', 'mini-dice'],
-    sampleName: 'Coffee & Play',
-  },
-  {
-    id: 'flight-kit',
-    label: 'Travel & Flight Kit',
-    tinId: 'classic-silver',
-    lidId: 'minimal-cream',
-    pieceId: 'plum-teal',
-    games: ['tic-tac-toe', 'mini-cards', 'mini-dominoes', 'mini-dice'],
-    sampleName: 'Carry-On Kit',
-  },
-  {
-    id: 'party-favor',
-    label: 'Eid / Party Favor',
-    tinId: 'hot-berry',
-    lidId: 'polka-hearts',
-    pieceId: 'berry-gold',
-    games: ['tic-tac-toe', 'finger-twister', 'mini-cards', 'mini-dominoes'],
-    sampleName: 'Eid Mubarak',
-  },
+// Google Form Q5: "If you chose Tic tac toe... what colour tokens? Choose two."
+export const TOKEN_COLOR_OPTIONS: TokenColorOption[] = [
+  { id: 'glitter-red', name: 'Glitter red', swatch: '#d9264e', isGlitter: true },
+  { id: 'glitter-green', name: 'Glitter green', swatch: '#1c9c6b', isGlitter: true },
+  { id: 'glitter-purple', name: 'Glitter purple', swatch: '#8a35b8', isGlitter: true },
+  { id: 'gold', name: 'Gold', swatch: '#e5b23a' },
+  { id: 'silver', name: 'Silver', swatch: '#c5cbd3' },
+  { id: 'clear', name: 'Clear', swatch: '#f5f8fa', border: '#b8c4d0' },
+  { id: 'black', name: 'Black', swatch: '#241b20' },
+  { id: 'green', name: 'Green', swatch: '#228b5b' },
+  { id: 'blue', name: 'Blue', swatch: '#2563eb' },
+  { id: 'red', name: 'Red', swatch: '#dc2626' },
+  { id: 'yellow', name: 'Yellow', swatch: '#facc15' },
 ];
 
 export const FAQS = [
   {
     q: 'What is the difference between Ready-Made and Custom boxes?',
-    a: 'Our Ready-Made Box (4.9 BHD) comes pre-packed with all 4 signature games (Magnetic Tic-Tac-Toe, Finger Twister, Mini Card Deck, and Mini Dominoes) in our signature confetti-lid pocket tin. Our Personalized Box (5.4 BHD) lets you choose the outside tin color, inside lid pattern, which games go inside, magnet colors, and a custom name or message on the box!',
+    a: 'Our Ready-Made Box (4.9 BHD) comes pre-packed with 4 signature games (Magnetic Tic-Tac-Toe, Finger Twister, Mini Card Deck, and Mini Dominoes). Our Personalized Box (5.4 BHD) lets you pick from 47 outer designs, 21 special designs, custom text, up to 4 games (including Snakes & Ladders, Chess, or Sticky Notes & Pen), and 2 Tic-Tac-Toe token colors!',
   },
   {
     q: 'How big is the Game Pop box?',
@@ -295,10 +184,10 @@ export const FAQS = [
   },
   {
     q: 'How do I place an order in Bahrain?',
-    a: 'Add your Ready-Made or Custom box to the Bag on this site, choose Delivery or Pickup, then click "Copy Order & DM @games4u.j". It copies your exact selections so you can paste them straight into our Instagram DMs to confirm!',
+    a: 'Customize your box (or add a Ready-Made box) to your Bag, enter your Order Name and WhatsApp number, then copy your order summary and DM @games4u.j on Instagram to confirm delivery or pickup in Bahrain.',
   },
   {
     q: 'Can I order custom boxes for birthday party favors or Eid gifts?',
-    a: 'Yes! We love doing custom party favors, bridesmaid/bestie boxes, and event gifts with matching names and themes. Just mention the quantity when you DM @games4u.j.',
+    a: 'Yes! We love doing custom party favors, bridesmaid/bestie boxes, and event gifts with matching designs and custom text. Just mention the quantity when you DM @games4u.j.',
   },
 ];

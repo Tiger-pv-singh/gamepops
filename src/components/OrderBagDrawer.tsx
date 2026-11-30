@@ -20,6 +20,7 @@ import {
 interface OrderBagDrawerProps {
   isOpen: boolean;
   items: CartItem[];
+  initialContact?: string;
   onClose: () => void;
   onUpdateQty: (id: string, delta: number) => void;
   onRemove: (id: string) => void;
@@ -28,14 +29,17 @@ interface OrderBagDrawerProps {
 export function OrderBagDrawer({
   isOpen,
   items,
+  initialContact = '',
   onClose,
   onUpdateQty,
   onRemove,
 }: OrderBagDrawerProps) {
-  const [customerName, setCustomerName] = useState('');
+  const [customerContact, setCustomerContact] = useState('');
   const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery');
   const [bahrainArea, setBahrainArea] = useState('');
   const [copied, setCopied] = useState(false);
+
+  const effectiveContact = customerContact || initialContact;
 
   if (!isOpen) return null;
 
@@ -52,7 +56,7 @@ export function OrderBagDrawer({
     });
     lines.push(`\nTotal: ${totalBHD.toFixed(1)} BHD`);
     lines.push(`Method: ${fulfillment === 'delivery' ? 'Bahrain Delivery' : 'Pickup in Bahrain'}`);
-    if (customerName.trim()) lines.push(`Name: ${customerName.trim()}`);
+    if (effectiveContact.trim()) lines.push(`Order Name + WhatsApp: ${effectiveContact.trim()}`);
     if (fulfillment === 'delivery' && bahrainArea.trim()) {
       lines.push(`Area in Bahrain: ${bahrainArea.trim()}`);
     }
@@ -180,12 +184,12 @@ export function OrderBagDrawer({
                 </div>
 
                 <label className="field-label">
-                  <span>Your Name (for the DM)</span>
+                  <span>Order Name + WhatsApp No.</span>
                   <input
                     type="text"
-                    placeholder="e.g. Noor"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="e.g. Noor • +973 3XXX XXXX"
+                    value={effectiveContact}
+                    onChange={(e) => setCustomerContact(e.target.value)}
                     className="text-input"
                   />
                 </label>

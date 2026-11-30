@@ -14,7 +14,6 @@ export function Navbar({ bagCount, onOpenBag }: NavbarProps) {
 
   const navLinks = [
     { href: '#games', label: "What's Inside" },
-    { href: '#gallery', label: 'Gallery' },
     { href: '#play', label: 'Try & Play' },
     { href: '#customize', label: 'Custom Box' },
     { href: '#faq', label: 'FAQ' },

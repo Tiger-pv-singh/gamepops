@@ -1,64 +1,70 @@
 import { useState } from 'react';
-import { Check, Sparkles, PackageCheck, ShoppingBag, Wand2 } from 'lucide-react';
+import { Check, Sparkles, PackageCheck, ShoppingBag, Ban } from 'lucide-react';
 import {
-  BOX_PRESETS,
   CUSTOM_BOX_PRICE_BHD,
-  EXTRA_CUSTOM_GAMES,
-  LID_PATTERNS,
-  PIECE_COLORS,
+  CUSTOM_GAME_OPTIONS,
+  MAIN_DESIGNS,
   READY_MADE_PRICE_BHD,
-  SIGNATURE_GAMES,
-  TIN_DESIGNS,
-  type BoxPreset,
+  SPECIAL_DESIGNS,
+  TOKEN_COLOR_OPTIONS,
   type CartItem,
+  type DesignOption,
 } from '../data/gamePopData';
 
 interface CustomBoxBuilderProps {
-  onAddToBag: (item: Omit<CartItem, 'id' | 'quantity'>) => void;
+  onAddToBag: (item: Omit<CartItem, 'id' | 'quantity'>, orderContact?: string) => void;
 }
 
-const ALL_SELECTABLE_GAMES = [
-  ...SIGNATURE_GAMES.map((g) => ({ id: g.id, name: g.name, tagline: g.tagline })),
-  ...EXTRA_CUSTOM_GAMES,
-];
-
 export function CustomBoxBuilder({ onAddToBag }: CustomBoxBuilderProps) {
-  const [selectedTin, setSelectedTin] = useState(TIN_DESIGNS[0]);
-  const [selectedLid, setSelectedLid] = useState(LID_PATTERNS[0]);
-  const [selectedPieces, setSelectedPieces] = useState(PIECE_COLORS[0]);
+  // Q1: 1. Choose your design (Required, 1..47)
+  const [selectedDesign, setSelectedDesign] = useState<DesignOption>(MAIN_DESIGNS[0]);
+
+  // Q2: 2. Make it special, choose your design (Optional, 1..21 or null)
+  const [selectedSpecial, setSelectedSpecial] = useState<DesignOption | null>(null);
+
+  // Q3: Do you want anything written on it?
+  const [customText, setCustomText] = useState('');
+
+  // Q4: What game's? Choose up to 4! (Required, default 4 classics)
   const [selectedGames, setSelectedGames] = useState<string[]>([
     'tic-tac-toe',
     'finger-twister',
-    'mini-cards',
-    'mini-dominoes',
+    'dominos',
+    'card-deck',
   ]);
-  const [customLabel, setCustomLabel] = useState('');
-  const [giftNote, setGiftNote] = useState('');
-  const [activePresetId, setActivePresetId] = useState<string | null>(null);
 
-  function applyPreset(preset: BoxPreset) {
-    setActivePresetId(preset.id);
-    const tin = TIN_DESIGNS.find((t) => t.id === preset.tinId);
-    const lid = LID_PATTERNS.find((l) => l.id === preset.lidId);
-    const piece = PIECE_COLORS.find((p) => p.id === preset.pieceId);
-    if (tin) setSelectedTin(tin);
-    if (lid) setSelectedLid(lid);
-    if (piece) setSelectedPieces(piece);
-    setSelectedGames(preset.games);
-    setCustomLabel(preset.sampleName);
-  }
+  // Q5: If you chose Tic tac toe... what colour tokens? Choose two.
+  const [selectedTokens, setSelectedTokens] = useState<string[]>(['glitter-red', 'gold']);
+
+  // Q6: Your order name + WhatsApp No. (Required)
+  const [orderContact, setOrderContact] = useState('');
+  const [contactError, setContactError] = useState(false);
+
+  const hasTicTacToe = selectedGames.includes('tic-tac-toe');
 
   function toggleGame(gameId: string) {
-    setActivePresetId(null);
     setSelectedGames((prev) => {
       if (prev.includes(gameId)) {
-        if (prev.length <= 1) return prev;
+        if (prev.length <= 1) return prev; // at least 1 required
         return prev.filter((id) => id !== gameId);
       }
       if (prev.length >= 4) {
         return [...prev.slice(1), gameId];
       }
       return [...prev, gameId];
+    });
+  }
+
+  function toggleTokenColor(colorId: string) {
+    setSelectedTokens((prev) => {
+      if (prev.includes(colorId)) {
+        if (prev.length <= 1) return prev;
+        return prev.filter((id) => id !== colorId);
+      }
+      if (prev.length >= 2) {
+        return [prev[1], colorId];
+      }
+      return [...prev, colorId];
     });
   }
 
@@ -75,44 +81,56 @@ export function CustomBoxBuilder({ onAddToBag }: CustomBoxBuilderProps) {
   }
 
   function handleAddCustomBox() {
+    if (!orderContact.trim()) {
+      setContactError(true);
+      return;
+    }
+    setContactError(false);
+
     const gameNames = selectedGames
-      .map((id) => ALL_SELECTABLE_GAMES.find((g) => g.id === id)?.name)
+      .map((id) => CUSTOM_GAME_OPTIONS.find((g) => g.id === id)?.name)
       .filter(Boolean)
       .join(', ');
 
+    const tokenNames = selectedTokens
+      .map((id) => TOKEN_COLOR_OPTIONS.find((t) => t.id === id)?.name)
+      .filter(Boolean)
+      .join(' & ');
+
     const details = [
-      `Outside Tin: ${selectedTin.name} (${selectedTin.finish})`,
-      `Inside Lid Pattern: ${selectedLid.name}`,
-      `Magnet Colors: ${selectedPieces.name}`,
+      `1. Box Design: ${selectedDesign.label}`,
+      `2. Special Design: ${selectedSpecial ? selectedSpecial.label : 'None'}`,
+      `Written on Box: ${customText.trim() ? `"${customText.trim()}"` : 'Nothing written'}`,
       `Games (${selectedGames.length}/4): ${gameNames}`,
     ];
 
-    if (customLabel.trim()) {
-      details.push(`Lid Name / Text: "${customLabel.trim()}"`);
+    if (hasTicTacToe) {
+      details.push(`Tic-Tac-Toe Tokens (2): ${tokenNames}`);
     }
-    if (giftNote.trim()) {
-      details.push(`Gift Note: "${giftNote.trim()}"`);
-    }
+    details.push(`Order Name & WhatsApp: ${orderContact.trim()}`);
 
-    onAddToBag({
-      type: 'custom',
-      title: customLabel.trim()
-        ? `Custom Box — "${customLabel.trim()}"`
-        : `Custom ${selectedTin.name} Box`,
-      priceBHD: CUSTOM_BOX_PRICE_BHD,
-      details,
-    });
+    onAddToBag(
+      {
+        type: 'custom',
+        title: customText.trim()
+          ? `Custom Box (${selectedDesign.label}) — "${customText.trim()}"`
+          : `Custom Box (${selectedDesign.label})`,
+        priceBHD: CUSTOM_BOX_PRICE_BHD,
+        details,
+      },
+      orderContact.trim()
+    );
   }
 
   return (
     <section id="customize" className="section builder-section">
       <div className="container">
         <div className="section-header">
-          <span className="section-eyebrow">Choose Your Box</span>
+          <span className="section-eyebrow">Customize Your Own Game Box</span>
           <h2 className="section-title">Ready-Made or Personalize Your Own</h2>
           <p className="section-subtitle">
             Grab our classic 4-in-1 box for <strong>{READY_MADE_PRICE_BHD.toFixed(1)} BHD</strong>,
-            or design a custom pocket box for{' '}
+            or customize every detail below for{' '}
             <strong>{CUSTOM_BOX_PRICE_BHD.toFixed(1)} BHD</strong>.
           </p>
         </div>
@@ -124,7 +142,7 @@ export function CustomBoxBuilder({ onAddToBag }: CustomBoxBuilderProps) {
             <h3>Ready-Made Pocket Game Box — {READY_MADE_PRICE_BHD.toFixed(1)} BHD</h3>
             <p>
               Pre-packed with all 4 signature games (Magnetic Tic-Tac-Toe, Finger Twister, Mini
-              Card Deck &amp; Mini Dominoes) in our signature confetti-lid pocket tin.
+              Card Deck &amp; Mini Dominoes) in our signature pocket tin.
             </p>
           </div>
           <button type="button" className="btn btn-secondary" onClick={handleAddReadyMade}>
@@ -133,93 +151,54 @@ export function CustomBoxBuilder({ onAddToBag }: CustomBoxBuilderProps) {
           </button>
         </div>
 
-        {/* Quick Inspiration Presets */}
-        <div className="presets-bar">
-          <span className="presets-label">
-            <Wand2 size={15} aria-hidden="true" />
-            Quick Custom Ideas:
-          </span>
-          <div className="presets-list">
-            {BOX_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className={`preset-chip ${activePresetId === preset.id ? 'is-active' : ''}`}
-                onClick={() => applyPreset(preset)}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {/* Interactive Custom Box Studio */}
         <div className="builder-grid">
+          {/* Left: Live Pocket Tin Preview */}
           <div className="preview-column">
             <div className="preview-sticky-card">
               <div className="preview-header">
                 <span className="preview-badge">
-                  <Sparkles size={14} aria-hidden="true" /> Live Tin Preview
+                  <Sparkles size={14} aria-hidden="true" /> Live Custom Box Preview
                 </span>
                 <span className="preview-price">{CUSTOM_BOX_PRICE_BHD.toFixed(1)} BHD</span>
               </div>
 
-              <div className="tin-mockup-wrapper">
-                <div
-                  className="tin-outside"
-                  style={{
-                    backgroundColor: selectedTin.color,
-                    borderColor: selectedTin.accent,
-                  }}
-                >
-                  <span className="tin-finish-tag" style={{ color: selectedTin.accent }}>
-                    {selectedTin.name} • {selectedTin.finish}
-                  </span>
-                  <div className="tin-label-plate" style={{ borderColor: selectedTin.accent }}>
-                    <span className="script-accent tin-brand-script">game pop</span>
-                    <span className="tin-custom-name">
-                      {customLabel.trim() ? customLabel.trim() : 'Your Name Here'}
-                    </span>
-                  </div>
+              <div className="tin-preview-stage">
+                <div className="tin-cover-card">
+                  <img
+                    src={selectedDesign.image}
+                    alt={`Selected box design ${selectedDesign.label}`}
+                    className="tin-cover-img"
+                  />
+                  <span className="tin-cover-badge">Design: {selectedDesign.label}</span>
+
+                  {selectedSpecial && (
+                    <div className="special-inset-badge">
+                      <img
+                        src={selectedSpecial.image}
+                        alt={`Special design ${selectedSpecial.label}`}
+                      />
+                      <span>Special {selectedSpecial.label}</span>
+                    </div>
+                  )}
                 </div>
 
-                <div
-                  className={`tin-inside-lid ${selectedLid.previewClass}`}
-                  style={{ backgroundColor: selectedLid.bg }}
-                >
-                  <div className="mini-grid-lines">
-                    {Array.from({ length: 9 }).map((_, idx) => (
-                      <span key={idx} className="mini-grid-cell">
-                        {idx === 1 && (
-                          <span
-                            className="mini-dot-piece"
-                            style={{ backgroundColor: selectedPieces.playerOne }}
-                          />
-                        )}
-                        {idx === 4 && (
-                          <span
-                            className="mini-dot-piece"
-                            style={{ backgroundColor: selectedPieces.playerTwo }}
-                          />
-                        )}
-                        {idx === 7 && (
-                          <span
-                            className="mini-dot-piece"
-                            style={{ backgroundColor: selectedPieces.playerOne }}
-                          />
-                        )}
-                      </span>
-                    ))}
+                {customText.trim() && (
+                  <div className="written-text-preview">
+                    <span className="written-label">Written on box:</span>
+                    <strong className="script-accent written-value">
+                      &ldquo;{customText.trim()}&rdquo;
+                    </strong>
                   </div>
-                </div>
+                )}
 
                 <div className="preview-games-list">
                   <span className="preview-games-heading">
-                    Games inside ({selectedGames.length}/4 selected):
+                    Games inside ({selectedGames.length}/4):
                   </span>
                   <div className="preview-chips">
                     {selectedGames.map((id) => {
-                      const game = ALL_SELECTABLE_GAMES.find((g) => g.id === id);
+                      const game = CUSTOM_GAME_OPTIONS.find((g) => g.id === id);
                       return (
                         <span key={id} className="preview-chip">
                           {game?.name}
@@ -228,6 +207,30 @@ export function CustomBoxBuilder({ onAddToBag }: CustomBoxBuilderProps) {
                     })}
                   </div>
                 </div>
+
+                {hasTicTacToe && (
+                  <div className="preview-tokens-row">
+                    <span className="preview-games-heading">Tic-Tac-Toe tokens (2):</span>
+                    <div className="preview-token-pills">
+                      {selectedTokens.map((id) => {
+                        const tok = TOKEN_COLOR_OPTIONS.find((t) => t.id === id);
+                        if (!tok) return null;
+                        return (
+                          <span key={tok.id} className="preview-token-pill">
+                            <span
+                              className={`token-dot ${tok.isGlitter ? 'is-glitter' : ''}`}
+                              style={{
+                                backgroundColor: tok.swatch,
+                                borderColor: tok.border ?? 'rgba(59,23,40,0.2)',
+                              }}
+                            />
+                            {tok.name}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <button
@@ -241,93 +244,43 @@ export function CustomBoxBuilder({ onAddToBag }: CustomBoxBuilderProps) {
             </div>
           </div>
 
+          {/* Right: Exact Google Form Parameters */}
           <div className="controls-column">
+            {/* Q1: 1. Choose your design (47 options) */}
             <div className="builder-step-card">
               <div className="step-title-row">
                 <span className="step-num">1</span>
                 <div>
-                  <h3>Choose Outside Tin Design</h3>
-                  <p>Pick the outer color &amp; finish of your pocket tin</p>
-                </div>
-              </div>
-              <div className="swatch-grid">
-                {TIN_DESIGNS.map((tin) => {
-                  const active = tin.id === selectedTin.id;
-                  return (
-                    <button
-                      key={tin.id}
-                      type="button"
-                      className={`swatch-btn ${active ? 'is-selected' : ''}`}
-                      onClick={() => {
-                        setActivePresetId(null);
-                        setSelectedTin(tin);
-                      }}
-                    >
-                      <span
-                        className="swatch-circle"
-                        style={{ backgroundColor: tin.color, borderColor: tin.accent }}
-                      >
-                        {active && <Check size={14} color={tin.accent} aria-hidden="true" />}
-                      </span>
-                      <span className="swatch-label">{tin.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="builder-step-card">
-              <div className="step-title-row">
-                <span className="step-num">2</span>
-                <div>
-                  <h3>Inside Lid Pattern &amp; Magnet Colors</h3>
-                  <p>Style your built-in Magnetic Tic-Tac-Toe board</p>
+                  <h3>
+                    Choose your design <span className="req-star">*</span>
+                  </h3>
+                  <p>
+                    Pick 1 of 47 outer box designs (Selected:{' '}
+                    <strong>{selectedDesign.label}</strong>)
+                  </p>
                 </div>
               </div>
 
-              <div className="pattern-grid">
-                {LID_PATTERNS.map((pat) => {
-                  const active = pat.id === selectedLid.id;
-                  return (
-                    <button
-                      key={pat.id}
-                      type="button"
-                      className={`pattern-btn ${active ? 'is-selected' : ''}`}
-                      onClick={() => {
-                        setActivePresetId(null);
-                        setSelectedLid(pat);
-                      }}
-                    >
-                      <span
-                        className={`pattern-swatch ${pat.previewClass}`}
-                        style={{ backgroundColor: pat.bg }}
-                      />
-                      <span>{pat.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="piece-color-row">
-                <span className="sub-label">Magnetic Piece Pair:</span>
-                <div className="piece-options">
-                  {PIECE_COLORS.map((pc) => {
-                    const active = pc.id === selectedPieces.id;
+              <div className="design-picker-scroll" role="radiogroup" aria-label="Choose your design">
+                <div className="design-picker-grid">
+                  {MAIN_DESIGNS.map((design) => {
+                    const active = design.id === selectedDesign.id;
                     return (
                       <button
-                        key={pc.id}
+                        key={design.id}
                         type="button"
-                        className={`piece-pill ${active ? 'is-selected' : ''}`}
-                        onClick={() => {
-                          setActivePresetId(null);
-                          setSelectedPieces(pc);
-                        }}
+                        role="radio"
+                        aria-checked={active}
+                        className={`design-tile ${active ? 'is-selected' : ''}`}
+                        onClick={() => setSelectedDesign(design)}
                       >
-                        <span className="piece-pair-dots" aria-hidden="true">
-                          <span style={{ backgroundColor: pc.playerOne }} />
-                          <span style={{ backgroundColor: pc.playerTwo }} />
-                        </span>
-                        <span>{pc.name}</span>
+                        <img src={design.image} alt={design.label} loading="lazy" />
+                        <span className="design-tile-label">{design.label}</span>
+                        {active && (
+                          <span className="design-check" aria-hidden="true">
+                            <Check size={13} color="#ffffff" />
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -335,17 +288,97 @@ export function CustomBoxBuilder({ onAddToBag }: CustomBoxBuilderProps) {
               </div>
             </div>
 
+            {/* Q2: 2. Make it special, choose your design (21 options) */}
+            <div className="builder-step-card">
+              <div className="step-title-row">
+                <span className="step-num">2</span>
+                <div>
+                  <h3>Make it special, choose your design</h3>
+                  <p>
+                    Optional accent design ({selectedSpecial ? selectedSpecial.label : 'None selected'})
+                  </p>
+                </div>
+              </div>
+
+              <div className="special-header-actions">
+                <button
+                  type="button"
+                  className={`skip-special-btn ${selectedSpecial === null ? 'is-selected' : ''}`}
+                  onClick={() => setSelectedSpecial(null)}
+                >
+                  <Ban size={14} aria-hidden="true" />
+                  <span>No special design</span>
+                </button>
+              </div>
+
+              <div
+                className="design-picker-scroll compact-scroll"
+                role="radiogroup"
+                aria-label="Make it special, choose your design"
+              >
+                <div className="design-picker-grid">
+                  {SPECIAL_DESIGNS.map((design) => {
+                    const active = selectedSpecial?.id === design.id;
+                    return (
+                      <button
+                        key={design.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`design-tile ${active ? 'is-selected' : ''}`}
+                        onClick={() => setSelectedSpecial(design)}
+                      >
+                        <img src={design.image} alt={`Special ${design.label}`} loading="lazy" />
+                        <span className="design-tile-label">{design.label}</span>
+                        {active && (
+                          <span className="design-check" aria-hidden="true">
+                            <Check size={13} color="#ffffff" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Q3: Do you want anything written on it? */}
             <div className="builder-step-card">
               <div className="step-title-row">
                 <span className="step-num">3</span>
                 <div>
-                  <h3>Pick Your Games (Up to 4)</h3>
-                  <p>Keep all 4 classics or swap in extra mini games</p>
+                  <h3>Do you want anything written on it?</h3>
+                  <p>If so, what? Eg. Game box (optional)</p>
+                </div>
+              </div>
+
+              <label className="field-label">
+                <span>Custom Text on Box</span>
+                <input
+                  type="text"
+                  maxLength={32}
+                  placeholder="Eg. Game box, Sara's Box, Besties"
+                  value={customText}
+                  onChange={(e) => setCustomText(e.target.value)}
+                  className="text-input"
+                />
+              </label>
+            </div>
+
+            {/* Q4: What game's? Choose up to 4! */}
+            <div className="builder-step-card">
+              <div className="step-title-row">
+                <span className="step-num">4</span>
+                <div>
+                  <h3>
+                    What games? Choose up to 4! <span className="req-star">*</span>
+                  </h3>
+                  <p>Currently selected: {selectedGames.length} of 4</p>
                 </div>
               </div>
 
               <div className="games-check-grid">
-                {ALL_SELECTABLE_GAMES.map((game) => {
+                {CUSTOM_GAME_OPTIONS.map((game) => {
                   const checked = selectedGames.includes(game.id);
                   return (
                     <button
@@ -368,40 +401,73 @@ export function CustomBoxBuilder({ onAddToBag }: CustomBoxBuilderProps) {
               </div>
             </div>
 
+            {/* Q5: Tic tac toe token colours (shown when Tic tac toe is picked) */}
+            {hasTicTacToe && (
+              <div className="builder-step-card">
+                <div className="step-title-row">
+                  <span className="step-num">5</span>
+                  <div>
+                    <h3>Tic-Tac-Toe token colours — Choose two</h3>
+                    <p>Selected: {selectedTokens.length} of 2</p>
+                  </div>
+                </div>
+
+                <div className="token-color-grid">
+                  {TOKEN_COLOR_OPTIONS.map((tok) => {
+                    const active = selectedTokens.includes(tok.id);
+                    return (
+                      <button
+                        key={tok.id}
+                        type="button"
+                        className={`token-color-btn ${active ? 'is-selected' : ''}`}
+                        onClick={() => toggleTokenColor(tok.id)}
+                        aria-pressed={active}
+                      >
+                        <span
+                          className={`token-dot ${tok.isGlitter ? 'is-glitter' : ''}`}
+                          style={{
+                            backgroundColor: tok.swatch,
+                            borderColor: tok.border ?? 'rgba(59,23,40,0.22)',
+                          }}
+                        />
+                        <span>{tok.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Q6: Your order name + WhatsApp No. */}
             <div className="builder-step-card">
               <div className="step-title-row">
-                <span className="step-num">4</span>
+                <span className="step-num">{hasTicTacToe ? '6' : '5'}</span>
                 <div>
-                  <h3>Add Your Name or Gift Note</h3>
-                  <p>Optional custom label for the outside lid</p>
+                  <h3>
+                    Your order name + WhatsApp No. <span className="req-star">*</span>
+                  </h3>
+                  <p>Required so we can confirm your custom box order</p>
                 </div>
               </div>
 
-              <div className="input-stack">
-                <label className="field-label">
-                  <span>Custom Name / Initials on Lid</span>
-                  <input
-                    type="text"
-                    maxLength={24}
-                    placeholder="e.g. Sara's Box, Besties, J & M"
-                    value={customLabel}
-                    onChange={(e) => setCustomLabel(e.target.value)}
-                    className="text-input"
-                  />
-                </label>
-
-                <label className="field-label">
-                  <span>Special Request or Gift Note (Optional)</span>
-                  <input
-                    type="text"
-                    maxLength={80}
-                    placeholder="e.g. Pink ribbon gift wrap, Eid Mubarak!"
-                    value={giftNote}
-                    onChange={(e) => setGiftNote(e.target.value)}
-                    className="text-input"
-                  />
-                </label>
-              </div>
+              <label className="field-label">
+                <span>Order Name &amp; WhatsApp Number</span>
+                <input
+                  type="text"
+                  placeholder="e.g. Noor • +973 3XXX XXXX"
+                  value={orderContact}
+                  onChange={(e) => {
+                    setOrderContact(e.target.value);
+                    if (e.target.value.trim()) setContactError(false);
+                  }}
+                  className={`text-input ${contactError ? 'has-error' : ''}`}
+                />
+                {contactError && (
+                  <span className="field-error">
+                    Please enter your order name and WhatsApp number before adding your custom box.
+                  </span>
+                )}
+              </label>
             </div>
           </div>
         </div>

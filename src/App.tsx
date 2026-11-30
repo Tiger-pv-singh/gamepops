@@ -3,7 +3,6 @@ import { CheckCircle2, ShoppingBag, Sparkles } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { GamesShowcase } from './components/GamesShowcase';
-import { PolaroidGallery } from './components/PolaroidGallery';
 import { MiniArcade } from './components/MiniArcade';
 import { CustomBoxBuilder } from './components/CustomBoxBuilder';
 import { OccasionsAndFaq } from './components/OccasionsAndFaq';
@@ -15,6 +14,7 @@ import './App.css';
 export function App() {
   const [bagItems, setBagItems] = useState<CartItem[]>([]);
   const [isBagOpen, setIsBagOpen] = useState(false);
+  const [savedContact, setSavedContact] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -34,7 +34,10 @@ export function App() {
     }, 2600);
   }
 
-  function addToBag(newItem: Omit<CartItem, 'id' | 'quantity'>) {
+  function addToBag(newItem: Omit<CartItem, 'id' | 'quantity'>, orderContact?: string) {
+    if (orderContact) {
+      setSavedContact(orderContact);
+    }
     setBagItems((prev) => {
       if (newItem.type === 'ready-made') {
         const existing = prev.find((i) => i.type === 'ready-made');
@@ -93,7 +96,6 @@ export function App() {
       <main>
         <Hero onQuickAddReadyMade={handleQuickAddReadyMade} />
         <GamesShowcase />
-        <PolaroidGallery />
         <MiniArcade />
         <CustomBoxBuilder onAddToBag={addToBag} />
         <OccasionsAndFaq />
@@ -122,6 +124,7 @@ export function App() {
       <OrderBagDrawer
         isOpen={isBagOpen}
         items={bagItems}
+        initialContact={savedContact}
         onClose={() => setIsBagOpen(false)}
         onUpdateQty={updateQuantity}
         onRemove={removeItem}
