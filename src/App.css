@@ -380,7 +380,7 @@
 .game-detail-media {
   position: relative;
   min-height: 320px;
-  background: #f8eef2;
+  background: #ffffff;
 }
 
 .game-detail-img {
@@ -948,10 +948,19 @@
   border-radius: 7px;
 }
 
+.compact-scroll .design-tile img {
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 4px;
+}
+
 .design-tile-label {
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--ink-primary);
+  text-align: center;
+  line-height: 1.2;
 }
 
 .design-check {

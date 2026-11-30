@@ -139,13 +139,22 @@ export const MAIN_DESIGNS: DesignOption[] = Array.from({ length: 47 }, (_, i) =>
   image: `${BASE}images/designs/d${i + 1}.jpg`,
 }));
 
-// Google Form Q2: 21 "Make it special" Designs
-export const SPECIAL_DESIGNS: DesignOption[] = Array.from({ length: 21 }, (_, i) => ({
-  id: `special-${i + 1}`,
-  number: i + 1,
-  label: `Option ${i + 1}`,
-  image: `${BASE}images/designs/s${i + 1}.jpg`,
-}));
+// Google Form Q2: 21 "Make it special" Designs + 3 New Charm Options
+const CHARM_LABELS: Record<number, string> = {
+  22: 'Hearts Charm',
+  23: 'Gold Star Charm',
+  24: 'Crochet Bee Charm',
+};
+
+export const SPECIAL_DESIGNS: DesignOption[] = Array.from({ length: 24 }, (_, i) => {
+  const num = i + 1;
+  return {
+    id: `special-${num}`,
+    number: num,
+    label: CHARM_LABELS[num] ? `Option ${num} • ${CHARM_LABELS[num]}` : `Option ${num}`,
+    image: `${BASE}images/designs/s${num}.jpg`,
+  };
+});
 
 // Google Form Q4: "What game's? Choose up to 4!"
 export const CUSTOM_GAME_OPTIONS: CustomGameOption[] = [
